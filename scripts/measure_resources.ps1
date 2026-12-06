@@ -77,7 +77,7 @@ function Get-Sample([string]$phase) {
     }
     $samples.Add($entry) | Out-Null
     $entry | ConvertTo-Json -Depth 8 -Compress | Add-Content (Join-Path $OutputDir "samples.jsonl") -Encoding UTF8
-    Write-Host ("{0}: free={1} MiB commit={2:P0} page-in={3}" -f $phase,$entry.freeRAMMiB,($entry.commitBytes/[math]::Max(1,$entry.commitLimit)),$entry.pagesIn)
+    Write-Host ("{0}: free={1} MiB commit={2:P0} page-in={3}" -f $phase,$entry.freeRAMMiB,($entry.commitBytes/[math]::Max([long]1,[long]$entry.commitLimit)),$entry.pagesIn)
 }
 function Run-Monitored([string]$name,[string[]]$argList,[int]$timeoutSec) {
     $out = Join-Path $OutputDir ($name + ".stdout.log")
@@ -86,6 +86,7 @@ function Run-Monitored([string]$name,[string[]]$argList,[int]$timeoutSec) {
     if (@($argList | Where-Object { $_.Contains('"') }).Count) { throw "Unexpected quote in Docker argument" }
     $argString = ($argList | ForEach-Object { '"' + $_ + '"' }) -join ' '
     $p = Start-Process -FilePath "docker" -ArgumentList $argString -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+    $null = $p.Handle
     $until = (Get-Date).AddSeconds($timeoutSec)
     try {
         do {

@@ -1,0 +1,77 @@
+{
+  "run": "acceptance-20261206-164801",
+  "archive_sha256": "cd167fc200db1f7f4757b7c726c4e0d5ec4cc736bbdf1dbf0a0af34a8cee15b8",
+  "application_base_commit": "fb1d4368a7968bf75dc359aca1a1fa574f16c23c",
+  "verdict": "PASS",
+  "scope": "PASS (SEC UI + independent tests + neutral Ollama request, NOT a full SEC experiment)",
+  "docker_engine": "29.9.3",
+  "steps_passed": 46,
+  "tests": {
+    "functional": "34 passed in 1.38s",
+    "catalog-outage": "1 passed in 5.12s",
+    "baseline-after-outage": "34 passed in 1.09s",
+    "combined-functional": "34 passed in 1.24s"
+  },
+  "services_final": {
+    "catalog": {
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 201326592,
+      "nano_cpus": 500000000,
+      "published_ports": {},
+      "networks": [
+        "shop50-acceptance_shopnet"
+      ]
+    },
+    "order": {
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 234881024,
+      "nano_cpus": 500000000,
+      "published_ports": {},
+      "networks": [
+        "shop50-acceptance_shopnet"
+      ]
+    },
+    "postgres": {
+      "healthy": true,
+      "oom_killed": false,
+      "restart_count": 0,
+      "memory_limit_bytes": 268435456,
+      "nano_cpus": 500000000,
+      "published_ports": {},
+      "networks": [
+        "shop50-acceptance_shopnet"
+      ]
+    }
+  },
+  "internal_network": true,
+  "runner_isolation": "PASS: no usable default route detected, no Docker socket",
+  "startup_seconds": 18.34,
+  "sample_count": 19,
+  "min_free_ram_mib": 3135,
+  "peak_commit_bytes": 26631954432,
+  "peak_commit_percent": 71.28,
+  "peak_fixture_mib": 161.19,
+  "peak_gpu_used_mib": 6709,
+  "combined_high_page_in_samples": 4,
+  "max_models_loaded": 1,
+  "model": {
+    "name": "qwen2.5:7b",
+    "model": "qwen2.5:7b",
+    "size": 4994472344,
+    "size_vram": 4994472344,
+    "context_length": 8192
+  },
+  "inference": {
+    "done": true,
+    "reason": "length",
+    "tokens": 1700,
+    "seconds": 33.4391693
+  },
+  "actual_sec_experiment": false,
+  "browser_test": false,
+  "cleanup": "PASS; containers and network removed; volume retained"
+}
