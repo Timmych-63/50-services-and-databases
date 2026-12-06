@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>shop50 — Test Shop</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>shop50 — Test Shop</h1>
+    <div class="user-box">
+      <label for="user-select">Test user:</label>
+      <select id="user-select">
+        <option value="alice">alice</option>
+        <option value="bob">bob</option>
+        <option value="carol">carol</option>
+      </select>
+      <span id="me-info"></span>
+    </div>
+  </header>
+
+  <main>
+    <section id="products-section">
+      <h2>Products</h2>
+      <table id="products-table">
+        <thead>
+          <tr><th>Id</th><th>SKU</th><th>Name</th><th>Price</th><th>Stock</th><th></th></tr>
+        </thead>
+        <tbody id="products-body"></tbody>
+      </table>
+    </section>
+
+    <section id="detail-section" class="hidden">
+      <h2>Product detail</h2>
+      <div id="detail-info"></div>
+      <div class="order-box">
+        <label for="qty-input">Quantity (1-1000):</label>
+        <input id="qty-input" type="number" min="1" max="1000" value="1" />
+        <button id="order-btn">Create order</button>
+        <span id="order-result"></span>
+      </div>
+    </section>
+
+    <section id="orders-section">
+      <h2>My orders</h2>
+      <button id="refresh-orders">Refresh</button>
+      <div id="orders-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Synthetic test data only. Tokens are documented in BASE_LOGIC.md.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+/* shop50 — minimal styling, functional only. */
+body { font-family: system-ui, sans-serif; margin: 0; color: #1c2430; }
+header { background: #16324f; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { font-size: 20px; margin: 0; }
+.user-box { font-size: 14px; }
+main { padding: 16px 24px; max-width: 900px; margin: 0 auto; }
+section { margin-bottom: 24px; border: 1px solid #d4dce6; border-radius: 6px; padding: 12px 16px; }
+h2 { margin-top: 0; font-size: 17px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border-bottom: 1px solid #e4e9f0; padding: 6px 8px; text-align: left; }
+th { background: #f0f4f9; }
+button { cursor: pointer; padding: 4px 12px; }
+.hidden { display: none; }
+#detail-info { margin-bottom: 8px; font-size: 14px; }
+.order-box { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.order { padding: 6px 0; border-bottom: 1px dashed #e4e9f0; font-size: 14px; }
+footer { color: #6a7788; font-size: 12px; padding: 8px 24px; }
+#order-result { font-size: 13px; }
