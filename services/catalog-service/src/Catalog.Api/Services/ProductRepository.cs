@@ -18,7 +18,7 @@ public abstract record ReserveOutcome
     public sealed record Ok(int RemainingStock) : ReserveOutcome;
     public sealed record NotFound : ReserveOutcome;
     public sealed record Inactive : ReserveOutcome;
-    public sealed record Insufficient : ReserveOutcome;
+    public sealed record Insufficient(int Available) : ReserveOutcome;
     public sealed record Failed : ReserveOutcome;
 }
 
@@ -108,9 +108,9 @@ public sealed class ProductRepository
         {
             null => new ReserveOutcome.NotFound(),
             { IsActive: false } => new ReserveOutcome.Inactive(),
-            { IsActive: true, StockQuantity: var stock } when ReservationPolicy.CanReserve(stock, quantity)
+            { StockQuantity: var stock } when ReservationPolicy.CanReserve(stock, quantity)
                 => new ReserveOutcome.Failed(),      // concurrent update; treat as failure
-            _ => new ReserveOutcome.Insufficient()
+            { StockQuantity: var available } => new ReserveOutcome.Insufficient(available)
         };
     }
 
