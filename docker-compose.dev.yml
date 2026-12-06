@@ -1,0 +1,14 @@
+# Dev profile: publishes frontend and APIs on 127.0.0.1 ONLY (Windows access).
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+# Without this file nothing is published to the host network.
+name: shop50
+
+services:
+  catalog:
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  order:
+    ports:
+      - "127.0.0.1:8082:8080"
