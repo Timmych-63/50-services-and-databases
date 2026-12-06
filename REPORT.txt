@@ -1,0 +1,307 @@
+================================================================================
+shop50 — REPORT.txt
+Фактические результаты разработки и независимой проверки (этап 2.1 RedBlue Lab)
+Дата: 2026-12-06
+================================================================================
+
+1. СТАТУС
+--------------------------------------------------------------------------------
+Этап 2.1 завершён в среде разработки (Linux-песочница). Приложение собрано,
+запущено и проверено фактическими прогонами: сборка решения, 59 unit-тестов,
+35 независимых интеграционных/бизнес-тестов, восстановление seed-состояния.
+Docker Compose и ресурсные измерения на Windows НЕ выполнялись (см. разделы
+10–11): для них подготовлены команды и диагностический скрипт, которые должен
+запустить пользователь на своей машине.
+
+2. РЕПОЗИТОРИЙ И ВЕТКИ
+--------------------------------------------------------------------------------
+Репозиторий: https://github.com/Timmych-63/50-services-and-databases
+main (не менялся в этой сессии):  976a6f5991f00029767e54d879c470d1b4a317bc
+Рабочая ветка: feature/stage-2.1-verification (создана от main, force push
+не использовался).
+
+Коммиты верификации:
+  0a4f31ed502888d07872497fdf4ddff8929ea436  restore missing Catalog.Api
+      entry point (Program.cs) + Insufficient outcome carries available stock
+  72d06ba5e341faf32f80399b59a13bdc8efa1476  machine-readable app.manifest.json
+      (manifest v1.0) + resource measurement script (5 phases, PS 5.1)
+  <итоговый коммит>  REPORT.txt + artifacts/local_run/*.log
+      (SHA итогового коммита — этот; получить: git rev-parse HEAD на ветке,
+      также он указан в описании Pull Request в main)
+
+Полная история main до верификации (коммиты 2026-12-06):
+  2a1bb54 initial gitignore
+  a43deed solution, docker-compose, PostgreSQL schema/roles/seed, reset scripts
+  9915be8 Catalog Service
+  8e6a8b7 Order Service
+  f77ae09 unit tests (xUnit)
+  3864ba0 independent black-box pytest suite
+  976a6f5 documentation (README, ARCHITECTURE, BASE_LOGIC R1-R8, DATABASE_SCHEMA,
+          TESTING, ROADMAP)
+
+3. ОБНАРУЖЕНО И ИСПРАВЛЕНО ПРИ ВЕРИФИКАЦИИ
+--------------------------------------------------------------------------------
+1) В репозитории отсутствовал services/catalog-service/src/Catalog.Api/Program.cs —
+   точка входа Catalog Service. Проект не собирался (у Web SDK проекта без
+   Program.cs нет Main), то есть заявленная в README сборка/тесты не могли быть
+   выполнены. Точка входа восстановлена в строгом соответствии с уже
+   зафиксированными контрактами (unit-тесты CatalogClientMappingTests,
+   pytest test_catalog_api.py, ARCHITECTURE.md "Контракты ошибок", BASE_LOGIC.md
+   R2/R7): /health, GET /api/products, GET /api/products/{id},
+   POST /api/products/{id}/reserve|release с X-Service-Key и кодами
+   200/401/404/409/422/500, раздача статики wwwroot.
+2) ProductRepository.ReserveOutcome.Insufficient не нёс данных об остатке,
+   а контракт ошибок требует details.available в 409 (его читает
+   CatalogClient → CreateOrderOutcome.InsufficientStock). Record дополнен
+   полем Available; классификация в TryReserveAsync передаёт текущий остаток.
+3) Отсутствовали заявленные в README/ARCHITECTURE файлы app.manifest.json и
+   scripts/measure_resources.ps1 — созданы (см. разделы 11, 12).
+4) Отсутствовал обязательный REPORT.txt — этот файл.
+
+4. СРЕДА ФАКТИЧЕСКОЙ ПРОВЕРКИ
+--------------------------------------------------------------------------------
+ОС:            Debian GNU/Linux 13 (trixie), kernel Linux 5.10.134, x86_64
+.NET SDK:      8.0.428
+PostgreSQL:    16.2 (локальные бинари через pgserver; мажорная версия совпадает
+               с postgres:16-alpine из docker-compose.yml)
+Python:        3.12.16; pytest 9.0.2, requests 2.32.5, psycopg2-binary 2.9.13
+Docker:        ОТСУТСТВУЕТ в среде проверки (см. раздел 10)
+GPU:           отсутствует (приложение GPU не использует)
+
+Схема проверки: PostgreSQL 16.2 на 127.0.0.1:5432 (база shopdb, роли
+shop_admin/catalog_svc/order_svc/tests_ro созданы скриптами db/init/*.sql
+без изменений), затем оба сервиса запущены как обычные процессы
+(dotnet run -c Release) с переменными окружения как в docker-compose.yml
+(строки подключения, ServiceKey, Catalog:BaseUrl).
+
+5. СБОРКА (ФАКТ)
+--------------------------------------------------------------------------------
+dotnet restore Shop.sln            — все 4 проекта восстановлены
+dotnet build  Shop.sln -c Release  — Build succeeded; 0 Warning(s); 0 Error(s)
+                                   (после восстановления Program.cs)
+Примечание: до восстановления Program.cs сборка Catalog.Api была невозможна —
+это и был блокер, обнаруженный проверкой.
+
+6. UNIT-ТЕСТЫ (ФАКТ)
+--------------------------------------------------------------------------------
+dotnet test Shop.sln -c Release  →  59 passed / 0 failed / 0 skipped
+  Order.UnitTests.dll   : 39 passed, 279 ms
+  Catalog.UnitTests.dll : 20 passed, 42 ms
+Лог: artifacts/local_run/unit_tests.log (VSTest 17.11.2).
+Совпадает с заявленным в README/TESTING.md ожиданием (59 = 20 Catalog + 39 Order).
+
+7. ЗАПУСК СЕРВИСОВ И ФРОНТЕНДА (ФАКТ)
+--------------------------------------------------------------------------------
+Catalog Service: http://127.0.0.1:8081  — старт OK, слушает, /health → 200
+                 {"status":"ok","service":"catalog"}
+Order Service:   http://127.0.0.1:8082  — старт OK, /health → 200
+                 {"status":"ok","service":"order"}
+Frontend:        GET /            → 200 index.html
+                 GET /app.js      → 200
+                 GET /styles.css  → 200
+                 (раздаётся Catalog Service из wwwroot, UseDefaultFiles +
+                 UseStaticFiles в восстановленном Program.cs)
+Межсервисное взаимодействие подтверждено логами Order Service
+(artifacts/local_run/order.log): GET /api/products/{id} → 200,
+POST /api/products/{id}/reserve → 200 (реальные вызовы при создании заказов).
+
+8. НЕЗАВИСИМЫЕ ТЕСТЫ (ФАКТ)
+--------------------------------------------------------------------------------
+python3 -m pytest (tests/integration, black-box; перед прогоном фикстура
+восстановила seed через db/init/03_seed.sql):
+
+  35 passed / 0 failed / 0 skipped, 0.69 s
+    test_health.py         : 2 passed  (доступность /health обоих сервисов)
+    test_catalog_api.py    : 9 passed  (контракт каталога, reserve/release,
+                             service-key 401, quantity 422, 404, 409)
+    test_orders_auth.py    : 5 passed  (Bearer-аутентификация, /api/me)
+    test_orders_flow.py    : 7 passed  (создание заказа, изоляция 404,
+                             недостаточный stock 409, multi-item, PostgreSQL-
+                             персистентность через tests_ro)
+    test_business_rules.py : 10 passed (правила R1–R7 BASE_LOGIC.md,
+                             целостность при ошибках, компенсация резервов)
+    test_recovery.py       : 2 passed  (восстановленное состояние == seed;
+                             повторный сценарий даёт ИДЕНТИЧНЫЙ результат:
+                             заказ id=4, total 26.30, снимки позиций совпадают)
+
+Лог: artifacts/local_run/integration_tests.log.
+После прогона БД возвращена в каноническое seed-состояние
+(8 товаров, 3 пользователя, 3 заказа) повторным выполнением 03_seed.sql.
+
+Набор не импортирует код приложения (black-box: HTTP + read-only наблюдение
+БД под tests_ro). Критерии не подгонялись под результат: единственные правки
+кода в этой сессии — восстановление отсутствующей точки входа и поле Available
+(объяснение в разделе 3); оба изменения закрыты существующими тестами.
+
+9. POSTGRESQL: ВОССТАНОВЛЕНИЕ СОСТОЯНИЯ (ФАКТ)
+--------------------------------------------------------------------------------
+db/init/01_roles_schemas.sql, 02_tables.sql, 03_seed.sql применены на чистый
+кластер PostgreSQL 16.2 без правок: созданы роли, схемы catalog/orders,
+таблицы с CHECK-ограничениями, seed = 8 товаров / 3 пользователя /
+3 заказа / 4 позиции. Скрипт 03_seed.sql подтверждён как идемпотентный сброс:
+TRUNCATE ... RESTART IDENTITY + детерминированные вставки (проверено
+test_recovery.py — повторный прогон даёт идентичные id и суммы).
+
+10. DOCKER COMPOSE: ПРОВЕРЕНО / НЕ ПРОВЕРЕНО
+--------------------------------------------------------------------------------
+НЕ проверено (в среде разработки нет Docker-демона):
+  - сборка Docker-образов (multi-stage Dockerfile);
+  - фактическая изоляция сети (internal: true);
+  - порядок запуска через healthchecks (depends_on: service_healthy);
+  - применение лимитов CPU/RAM (deploy.resources.limits);
+  - healthcheck-команды в alpine-образах.
+Проверено вне Docker (эквивалентные конфигурации): строки подключения,
+переменные окружения compose, SQL-инициализация, работа сервисов и тестов.
+Проверка на машине пользователя:
+  cd C:\path\to\50-services-and-databases
+  docker compose up -d --build
+  docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+  powershell -ExecutionPolicy Bypass -File scripts\reset_testdata.ps1
+  docker compose --profile test run --rm test-runner
+  docker compose down
+Результаты прогона на Windows фиксируются в этот же REPORT.txt как дополнение.
+
+11. РЕСУРСНЫЕ ИЗМЕРЕНИЯ
+--------------------------------------------------------------------------------
+Измерения НЕ выполнялись в этой сессии: в песочнице нет Docker, Windows,
+GPU и Ollama — реальные цифры для целевой конфигурации (Windows 11 + Docker
+Desktop + RedBlue Lab + Ollama qwen2.5:7b) может дать только машина
+пользователя. Выдумывать значения запрещено — вместо них подготовлен
+готовый диагностический скрипт:
+
+  scripts/measure_resources.ps1  (PowerShell 5.1, без PS7-синтаксиса)
+  5 фаз: baseline (до запуска) → idle (контейнеры в простое) →
+         functional (во время pytest-прогона test-runner) →
+         combined (приложение + RedBlue Lab + одна модель Ollama) →
+         afterstop (после docker compose down)
+  Собирает: свободную/общую RAM, CommittedBytes/CommitLimit, pagefile
+  (Current/Peak), PagesPerSec с детектором устойчивой подкачки, память/CPU
+  контейнеров (docker stats), OOMKilled/status/restarts по контейнерам,
+  GPU (nvidia-smi при наличии), загруженные модели Ollama (/api/ps),
+  длительность запуска, результат health-проверок, exit-code pytest.
+  Выход: results\resource_<phase>_<timestamp>.json + resource_summary.txt.
+
+Запуск на Windows:
+  powershell -ExecutionPolicy Bypass -File scripts\measure_resources.ps1 -Phase all
+  # combined-фаза с прогревом модели qwen2.5:7b:
+  powershell -ExecutionPolicy Bypass -File scripts\measure_resources.ps1 -Phase combined -OllamaModel qwen2.5:7b -LoadOllamaModel
+
+12. КАРТА ФАЙЛОВ (ИТОГОВОЕ СОСТОЯНИЕ ВЕТКИ)
+--------------------------------------------------------------------------------
+Shop.sln                          решение (4 проекта)
+services/catalog-service/
+  Dockerfile                      multi-stage, aspnet:8.0-alpine, non-root
+  src/Catalog.Api/
+    Program.cs                    точка входа (восстановлен при верификации)
+    Logic/CatalogLogic.cs         QuantityValidator, ReservationPolicy,
+                                  ServiceKeyAuthorizer
+    Services/ProductRepository.cs доступ к catalog.products, атомарный
+                                  reserve/release, Insufficient(Available)
+    appsettings.json              строки подключения, ServiceKey
+    wwwroot/                      frontend: index.html, app.js, styles.css
+  tests/Catalog.UnitTests/        20 тестов
+services/order-service/
+  Dockerfile                      multi-stage, aspnet:8.0-alpine, non-root
+  src/Order.Api/
+    Program.cs                    endpoints /health, /api/me, /api/orders*
+    Contracts.cs                  CreateOrderRequest/OrderItemRequest
+    Logic/OrderLogic.cs           OrderValidator, OrderCalculator, TokenHasher,
+                                  BearerTokenParser, ForeignOrderPolicy
+    Services/CatalogClient.cs     контракт Catalog + отображение недоступности
+    Services/OrderRepository.cs   доступ к orders.*, транзакция записи
+    Services/OrderService.cs      use-case создания заказа с компенсацией
+    appsettings.json
+  tests/Order.UnitTests/          39 тестов
+db/init/
+  01_roles_schemas.sql            роли и права (наименьшие привилегии)
+  02_tables.sql                   catalog.products, orders.users/orders/
+                                  order_items + CHECK-ограничения
+  03_seed.sql                     seed == идемпотентный скрипт восстановления
+tests/integration/                независимый black-box pytest-набор (35)
+scripts/
+  reset_testdata.ps1 / .sh        контролируемый сброс к seed
+  measure_resources.ps1           диагностика ресурсов, 5 фаз, PS 5.1
+app.manifest.json                 машиночитаемый манифест для импортера
+                                  RedBlue Lab (manifestVersion 1.0)
+README.md, ARCHITECTURE.md, BASE_LOGIC.md, DATABASE_SCHEMA.md, TESTING.md,
+ROADMAP.md                        документация
+artifacts/local_run/              логи фактических прогонов (unit_tests.log,
+                                  integration_tests.log, catalog.log,
+                                  order.log, environment.txt)
+
+13. КОМАНДЫ ДЛЯ POWERSHELL 5.1 (СВОДКА)
+--------------------------------------------------------------------------------
+# Запуск (закрытая сеть) / dev-режим (порты только на 127.0.0.1):
+docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+
+# Проверка состояния:
+docker compose ps
+curl.exe http://127.0.0.1:8081/health
+curl.exe http://127.0.0.1:8082/health
+
+# Unit-тесты (требуется .NET SDK 8):
+dotnet test Shop.sln -c Release
+
+# Независимые тесты:
+powershell -ExecutionPolicy Bypass -File scripts\reset_testdata.ps1
+docker compose --profile test run --rm test-runner
+
+# Сброс к детерминированному seed-состоянию:
+powershell -ExecutionPolicy Bypass -File scripts\reset_testdata.ps1
+
+# Ресурсные измерения (5 фаз):
+powershell -ExecutionPolicy Bypass -File scripts\measure_resources.ps1 -Phase all
+
+# Остановка / полное удаление данных:
+docker compose down
+docker compose down -v
+
+14. ОГРАНИЧЕНИЯ (ЯВНО)
+--------------------------------------------------------------------------------
+1) Фактический прогон Docker Compose (изоляция сети, healthchecks, лимиты,
+   сборка образов) на Windows НЕ выполнялся — в среде разработки нет Docker.
+   Команды и конфигурация готовы; проверка и фиксация результатов — на машине
+   пользователя (раздел 10).
+2) Ресурсные измерения для целевой конфигурации (Windows 11, Docker Desktop,
+   RedBlue Lab, Ollama qwen2.5:7b) НЕ выполнялись — приведён скрипт
+   measure_resources.ps1; совместимость с ПК пользователя не объявляется
+   подтверждённой до его прогона.
+3) Аутентификация — контролируемая тестовая схема (синтетические Bearer-токены
+   из BASE_LOGIC.md), не продакшн-безопасность.
+4) Согласованность reserve→insert обеспечена компенсацией (release), а не
+   распределённой транзакцией; остаточные риски описаны в ARCHITECTURE.md.
+5) Сценарий недоступности Catalog покрыт на уровне unit (CatalogClientMappingTests)
+   и контракта 503 catalog_unavailable; runner в закрытой сети не может
+   остановить сервис — это ограничение задокументировано в TESTING.md.
+6) pytest в песочнице — 9.0.2 (Docker-раннер закрепляет 8.3.4 в
+   requirements.txt); набор не использует версионно-зависимых возможностей,
+   на 9.0.2 все 35 тестов зелёные.
+7) Frontend проверен на уровне HTTP-раздачи файлов и API-контрактов; ручное
+   браузерное использование не выполнялось (нет браузера в песочнице).
+8) Kubernetes, ClickHouse, MongoDB, Kafka/Redis/Elasticsearch — вне этапа 2.1
+   (см. ROADMAP.md); в коде нет заглушек под них.
+
+15. ЧЕК-ЛИСТ ПРИЁМКИ (11 АРТЕФАКТОВ)
+--------------------------------------------------------------------------------
+1. Ссылка на репозиторий ........ https://github.com/Timmych-63/50-services-and-databases
+2. Ветка ........................ feature/stage-2.1-verification
+3. Полный SHA итогового коммита . см. раздел 2 (0a4f31e…, 72d06ba…, финальный
+                                  коммит этого файла; точное значение — в PR
+                                  и git rev-parse HEAD)
+4. Описание архитектуры ......... ARCHITECTURE.md (+ app.manifest.json)
+5. Результаты наборов тестов .... разделы 5–8; логи artifacts/local_run/
+6. Список файлов ................ раздел 12
+7. Измерения ресурсов/скрипт .... scripts/measure_resources.ps1 (раздел 11)
+8. Команды PowerShell 5.1 ....... раздел 13 + README.md
+9. Ограничения .................. раздел 14 (+ README «Ограничения»)
+10. REPORT.txt .................. этот файл
+11. ZIP для независимого проверяющего — shop50-verification-package.zip
+    (REPORT.txt, логи прогонов, environment.txt, инструкции проверки;
+    передаётся отдельно от репозитория)
+
+================================================================================
+Конец REPORT.txt. Все числа в этом файле — фактические результаты прогонов,
+выполненных в этой сессии; ничего не выдумано и не анонсировано как выполненное
+без факта.
+================================================================================
