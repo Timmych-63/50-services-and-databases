@@ -1,0 +1,21 @@
+# Build artifacts
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+*.trx
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+
+# Local run artifacts (sandbox / local DB cluster)
+pgdata/
+tools/
+artifacts/publish/
+
+# Deliverable archives
+*.zip
