@@ -25,9 +25,11 @@ main (не менялся в этой сессии):  976a6f5991f00029767e54d879
       entry point (Program.cs) + Insufficient outcome carries available stock
   72d06ba5e341faf32f80399b59a13bdc8efa1476  machine-readable app.manifest.json
       (manifest v1.0) + resource measurement script (5 phases, PS 5.1)
-  <итоговый коммит>  REPORT.txt + artifacts/local_run/*.log
-      (SHA итогового коммита — этот; получить: git rev-parse HEAD на ветке,
-      также он указан в описании Pull Request в main)
+  de114c25af4b860d48fb99f3f20b7565f685c728  REPORT.txt + artifacts
+      (unit_tests.log, integration_tests.log, catalog.log, environment.txt)
+  <финальный коммит>  artifacts/local_run/order.log (полный лог Order Service)
+      — итоговый HEAD ветки; точный SHA: git rev-parse HEAD на ветке,
+      также он указан в описании Pull Request в main и в сводке приёмки
 
 Полная история main до верификации (коммиты 2026-12-06):
   2a1bb54 initial gitignore
@@ -286,9 +288,9 @@ docker compose down -v
 --------------------------------------------------------------------------------
 1. Ссылка на репозиторий ........ https://github.com/Timmych-63/50-services-and-databases
 2. Ветка ........................ feature/stage-2.1-verification
-3. Полный SHA итогового коммита . см. раздел 2 (0a4f31e…, 72d06ba…, финальный
-                                  коммит этого файла; точное значение — в PR
-                                  и git rev-parse HEAD)
+3. Полный SHA итогового коммита . см. раздел 2 (0a4f31e…, 72d06ba…, de114c2…,
+                                  финальный коммит с order.log); точное
+                                  значение — в PR и git rev-parse HEAD
 4. Описание архитектуры ......... ARCHITECTURE.md (+ app.manifest.json)
 5. Результаты наборов тестов .... разделы 5–8; логи artifacts/local_run/
 6. Список файлов ................ раздел 12

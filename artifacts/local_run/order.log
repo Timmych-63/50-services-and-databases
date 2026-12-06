@@ -1,0 +1,280 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:8082
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /home/z/my-project/work/repo/services/order-service/src/Order.Api
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/7
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/7
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 44.2132ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 52.8978ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/7/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/7/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 16.9912ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 17.0999ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/987654
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/987654
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 4.3474ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 4.4689ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/4
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/4
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.071ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.1724ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/4/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/4/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 2.3345ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 2.4071ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.0551ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.1479ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.2008ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.259ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/987654
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/987654
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9111ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9743ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/release
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/release
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 4.314ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 4.4157ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.2322ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.3202ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.4605ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.5318ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/3
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/3
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9802ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.059ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/3/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/3/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.1258ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.202ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/6
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/6
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9954ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.1132ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/6/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/6/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.038ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0966ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/5
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/5
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9119ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9823ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/5/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/5/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.1919ms - 409
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.2555ms - 409
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/5
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/5
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9615ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0392ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/5/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/5/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.1645ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.2303ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/8
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/8
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9447ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0423ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/8/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/8/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.3287ms - 409
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.3976ms - 409
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/999999
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/999999
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9356ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0187ms - 404
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9009ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9827ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.1375ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.1925ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.7692ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.8198ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.0168ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0777ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.8992ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9837ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.1838ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.2419ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.9022ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9597ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.115ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.184ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/1
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 0.8974ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 0.9743ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/1/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.0466ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.0898ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:8081/api/products/2
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.0778ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.1285ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[100]
+      Start processing HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[100]
+      Sending HTTP request POST http://127.0.0.1:8081/api/products/2/reserve
+info: System.Net.Http.HttpClient.CatalogClient.ClientHandler[101]
+      Received HTTP response headers after 1.2966ms - 200
+info: System.Net.Http.HttpClient.CatalogClient.LogicalHandler[101]
+      End processing HTTP request after 1.3526ms - 200
