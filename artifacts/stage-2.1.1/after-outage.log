@@ -1,0 +1,45 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /tmp/shop50-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7244b5b93ea3/fixture-review/tests/integration
+configfile: pytest.ini
+testpaths: .
+plugins: platformdirs-4.14.9
+collecting ... collected 34 items
+
+test_business_rules.py::test_rule1_user_sees_only_own_orders PASSED      [  2%]
+test_business_rules.py::test_rule1_list_returns_only_own_records PASSED  [  5%]
+test_business_rules.py::test_rule2_order_for_missing_product_rejected PASSED [  8%]
+test_business_rules.py::test_rule3_invalid_quantity_rejected_no_data_damage PASSED [ 11%]
+test_business_rules.py::test_rule4_price_computed_server_side PASSED     [ 14%]
+test_business_rules.py::test_rule5_malformed_request_does_not_damage_data PASSED [ 17%]
+test_business_rules.py::test_rule7_contract_change_isolated_to_declared_endpoints PASSED [ 20%]
+test_business_rules.py::test_seeded_users_exist PASSED                   [ 23%]
+test_business_rules.py::test_multi_item_partial_failure_keeps_consistency PASSED [ 26%]
+test_catalog_api.py::test_list_products_returns_seed_data PASSED         [ 29%]
+test_catalog_api.py::test_get_product_by_id PASSED                       [ 32%]
+test_catalog_api.py::test_get_missing_product_returns_404 PASSED         [ 35%]
+test_catalog_api.py::test_reserve_requires_service_key PASSED            [ 38%]
+test_catalog_api.py::test_reserve_without_key_rejected PASSED            [ 41%]
+test_catalog_api.py::test_reserve_and_release_roundtrip PASSED           [ 44%]
+test_catalog_api.py::test_reserve_rejects_invalid_quantity PASSED        [ 47%]
+test_catalog_api.py::test_reserve_missing_product_returns_404 PASSED     [ 50%]
+test_catalog_api.py::test_reserve_zero_stock_returns_409 PASSED          [ 52%]
+test_health.py::test_catalog_health_ok PASSED                            [ 55%]
+test_health.py::test_order_health_ok PASSED                              [ 58%]
+test_orders_auth.py::test_orders_require_auth PASSED                     [ 61%]
+test_orders_auth.py::test_create_order_requires_auth PASSED              [ 64%]
+test_orders_auth.py::test_invalid_token_rejected PASSED                  [ 67%]
+test_orders_auth.py::test_non_bearer_scheme_rejected PASSED              [ 70%]
+test_orders_auth.py::test_me_returns_username PASSED                     [ 73%]
+test_orders_flow.py::test_create_order_happy_path PASSED                 [ 76%]
+test_orders_flow.py::test_created_order_is_retrievable_by_id PASSED      [ 79%]
+test_orders_flow.py::test_list_orders_contains_created_order PASSED      [ 82%]
+test_orders_flow.py::test_insufficient_stock_rejected_and_releases PASSED [ 85%]
+test_orders_flow.py::test_zero_stock_product_rejected PASSED             [ 88%]
+test_orders_flow.py::test_missing_product_returns_404_and_no_order_created PASSED [ 91%]
+test_orders_flow.py::test_multi_item_order_reserves_every_product PASSED [ 94%]
+test_recovery.py::test_restored_state_matches_seed PASSED                [ 97%]
+test_recovery.py::test_repeat_run_produces_identical_result PASSED       [100%]
+
+============================== 34 passed in 0.40s ==============================

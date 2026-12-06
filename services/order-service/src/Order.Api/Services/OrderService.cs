@@ -11,6 +11,7 @@ public abstract record CreateOrderOutcome
     public sealed record InsufficientStock(long ProductId, int Available) : CreateOrderOutcome;
     public sealed record CatalogUnavailable : CreateOrderOutcome;
     public sealed record PersistFailed : CreateOrderOutcome;
+    public sealed record RecoveryRequired : CreateOrderOutcome;
 }
 
 /// <summary>
@@ -20,12 +21,12 @@ public abstract record CreateOrderOutcome
 /// </summary>
 public sealed class OrderService
 {
-    private readonly CatalogClient _catalog;
-    private readonly OrderRepository _repo;
+    private readonly ICatalogClient _catalog;
+    private readonly IOrderPersistence _repo;
     private readonly OrderValidator _validator;
     private readonly ILogger<OrderService> _logger;
 
-    public OrderService(CatalogClient catalog, OrderRepository repo, OrderValidator validator,
+    public OrderService(ICatalogClient catalog, IOrderPersistence repo, OrderValidator validator,
         ILogger<OrderService> logger)
     {
         _catalog = catalog;
@@ -40,12 +41,14 @@ public sealed class OrderService
         if (errors.Count > 0) return new CreateOrderOutcome.ValidationFailed(errors);
 
         var reserved = new List<(long ProductId, int Quantity)>();
-        async Task ReleaseReservedAsync()
+        async Task<bool> ReleaseReservedAsync()
         {
+            bool confirmed = true;
             foreach (var (productId, qty) in reserved)
             {
-                await _catalog.ReleaseAsync(productId, qty, CancellationToken.None);
+                if (!await _catalog.ReleaseAsync(productId, qty, CancellationToken.None)) confirmed = false;
             }
+            return confirmed;
         }
 
         var lines = new List<OrderLine>(request!.Items.Count);
@@ -58,14 +61,14 @@ public sealed class OrderService
             }
             catch (CatalogUnavailableException)
             {
-                await ReleaseReservedAsync();
-                return new CreateOrderOutcome.CatalogUnavailable();
+                return await ReleaseReservedAsync()
+                    ? new CreateOrderOutcome.CatalogUnavailable() : new CreateOrderOutcome.RecoveryRequired();
             }
 
             if (product is null || !product.IsActive)
             {
-                await ReleaseReservedAsync();
-                return new CreateOrderOutcome.ProductNotFound(item.ProductId);
+                return await ReleaseReservedAsync()
+                    ? new CreateOrderOutcome.ProductNotFound(item.ProductId) : new CreateOrderOutcome.RecoveryRequired();
             }
 
             var reserve = await _catalog.ReserveAsync(item.ProductId, item.Quantity, ct);
@@ -76,7 +79,10 @@ public sealed class OrderService
                 continue;
             }
 
-            await ReleaseReservedAsync();
+            bool released = await ReleaseReservedAsync();
+            // A failed/ambiguous reserve may have committed remotely before its reply was lost.
+            if (!released || reserve is CatalogReserveResult.Unavailable)
+                return new CreateOrderOutcome.RecoveryRequired();
             return reserve switch
             {
                 CatalogReserveResult.Insufficient ins => new CreateOrderOutcome.InsufficientStock(item.ProductId, ins.Available),
@@ -91,18 +97,29 @@ public sealed class OrderService
         {
             orderId = await _repo.CreateOrderAsync(userId, lines, total, ct);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OrderPersistenceRejectedException ex)
         {
-            _logger.LogError(ex, "Order persistence failed for user {UserId}; releasing reserved stock", userId);
-            await ReleaseReservedAsync();
-            return new CreateOrderOutcome.PersistFailed();
+            _logger.LogError(ex, "Order transaction rolled back for user {UserId}", userId);
+            return await ReleaseReservedAsync()
+                ? new CreateOrderOutcome.PersistFailed() : new CreateOrderOutcome.RecoveryRequired();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Order persistence outcome unknown for user {UserId}; controlled recovery required", userId);
+            return new CreateOrderOutcome.RecoveryRequired();
         }
 
-        var saved = await _repo.GetOrderByIdAsync(orderId, ct);
+        OrderDto? saved;
+        try { saved = await _repo.GetOrderByIdAsync(orderId, ct); }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Order {OrderId} was committed but cannot be read back", orderId);
+            return new CreateOrderOutcome.RecoveryRequired();
+        }
         if (saved is null)
         {
             _logger.LogError("Order {OrderId} could not be read back after creation", orderId);
-            return new CreateOrderOutcome.PersistFailed();
+            return new CreateOrderOutcome.RecoveryRequired();
         }
         return new CreateOrderOutcome.Created(saved);
     }

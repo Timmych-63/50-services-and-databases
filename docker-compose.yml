@@ -10,7 +10,6 @@ volumes:
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: shop50-postgres
     environment:
       POSTGRES_DB: shopdb
       POSTGRES_USER: shop_admin
@@ -35,11 +34,12 @@ services:
       - shopnet
 
   catalog:
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
     build:
       context: .
       dockerfile: services/catalog-service/Dockerfile
     image: shop50/catalog:latest
-    container_name: shop50-catalog
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -64,11 +64,12 @@ services:
       - shopnet
 
   order:
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
     build:
       context: .
       dockerfile: services/order-service/Dockerfile
     image: shop50/order:latest
-    container_name: shop50-order
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -97,11 +98,12 @@ services:
       - shopnet
 
   test-runner:
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
     build:
       context: .
       dockerfile: tests/integration/Dockerfile
     image: shop50/test-runner:latest
-    container_name: shop50-test-runner
     profiles:
       - test
     environment:

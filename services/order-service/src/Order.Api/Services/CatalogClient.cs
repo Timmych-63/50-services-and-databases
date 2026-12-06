@@ -28,7 +28,14 @@ public abstract record CatalogReserveResult
 /// a closed set of results per the documented contract
 /// (BASE_LOGIC.md rule 6: predictable handling of dependency unavailability).
 /// </summary>
-public sealed class CatalogClient
+public interface ICatalogClient
+{
+    Task<CatalogProduct?> GetProductAsync(long productId, CancellationToken ct);
+    Task<CatalogReserveResult> ReserveAsync(long productId, int quantity, CancellationToken ct);
+    Task<bool> ReleaseAsync(long productId, int quantity, CancellationToken ct);
+}
+
+public sealed class CatalogClient : ICatalogClient
 {
     private readonly HttpClient _http;
     private readonly ILogger<CatalogClient> _logger;
@@ -91,8 +98,8 @@ public sealed class CatalogClient
         }
     }
 
-    /// <summary>Best-effort compensating release; failures are logged and swallowed.</summary>
-    public async Task ReleaseAsync(long productId, int quantity, CancellationToken ct)
+    /// <summary>Compensating release: only a successful response counts as confirmed.</summary>
+    public async Task<bool> ReleaseAsync(long productId, int quantity, CancellationToken ct)
     {
         try
         {
@@ -103,10 +110,12 @@ public sealed class CatalogClient
                 _logger.LogWarning("Catalog release for product {ProductId} returned {Status}",
                     productId, (int)resp.StatusCode);
             }
+            return resp.IsSuccessStatusCode;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
             _logger.LogWarning(ex, "Catalog release for product {ProductId} failed", productId);
+            return false;
         }
     }
 

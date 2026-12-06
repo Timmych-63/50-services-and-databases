@@ -1,0 +1,9 @@
+  Catalog.Api -> /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/src/Catalog.Api/bin/Release/net10.0/Catalog.Api.dll
+  Catalog.UnitTests -> /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/tests/Catalog.UnitTests/bin/Release/net10.0/Catalog.UnitTests.dll
+Test run for /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/tests/Catalog.UnitTests/bin/Release/net10.0/Catalog.UnitTests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 46 ms - Catalog.UnitTests.dll (net10.0)

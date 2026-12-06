@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/src/Catalog.Api/Catalog.Api.csproj (in 227 ms).
+  Restored /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/tests/Order.UnitTests/Order.UnitTests.csproj (in 17.45 sec).
+  Restored /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/tests/Catalog.UnitTests/Catalog.UnitTests.csproj (in 17.45 sec).
+  1 of 4 projects are up-to-date for restore.
+  Catalog.Api -> /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/src/Catalog.Api/bin/Release/net10.0/Catalog.Api.dll
+  Catalog.UnitTests -> /workspace/scratch/7244b5b93ea3/fixture-review/services/catalog-service/tests/Catalog.UnitTests/bin/Release/net10.0/Catalog.UnitTests.dll
+  Order.Api -> /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/src/Order.Api/bin/Release/net10.0/Order.Api.dll
+  Order.UnitTests -> /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/tests/Order.UnitTests/bin/Release/net10.0/Order.UnitTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:24.43

@@ -276,11 +276,20 @@ public class CatalogClientMappingTests
         Assert.IsType<CatalogReserveResult.Unavailable>(await client.ReserveAsync(1, 1, CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.OK, true)]
+    [InlineData(HttpStatusCode.InternalServerError, false)]
+    public async Task ReleaseReportsHttpOutcome(HttpStatusCode status, bool expected)
+    {
+        var client = CreateClient(new FakeHandler(_ => new HttpResponseMessage(status)));
+        Assert.Equal(expected, await client.ReleaseAsync(1, 2, CancellationToken.None));
+    }
+
     [Fact]
-    public async Task ReleaseSwallowsFailures()
+    public async Task ReleaseReportsFailure()
     {
         var handler = new FakeHandler(_ => throw new HttpRequestException("connection refused"));
         var client = CreateClient(handler);
-        await client.ReleaseAsync(1, 2, CancellationToken.None); // must not throw
+        Assert.False(await client.ReleaseAsync(1, 2, CancellationToken.None));
     }
 }

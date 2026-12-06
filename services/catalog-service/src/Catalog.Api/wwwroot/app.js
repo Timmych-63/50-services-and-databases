@@ -13,7 +13,7 @@ var USERS = {
   carol: "carol-dev-token-2024"
 };
 
-var state = { user: "alice", products: [], selectedId: null };
+var state = { user: "alice", userRevision: 0, products: [], selectedId: null };
 
 function authHeaders() {
   return { "Authorization": "Bearer " + USERS[state.user] };
@@ -63,16 +63,21 @@ function showDetail(id) {
     var p = res.body;
     state.selectedId = id;
     $("detail-section").classList.remove("hidden");
-    $("detail-info").innerHTML =
-      "<b>" + p.name + "</b> (SKU " + p.sku + ", id " + p.id + ")<br/>" +
-      "Price: " + p.price.toFixed(2) + "<br/>Stock: " + p.stockQuantity + "<br/>" +
-      (p.description || "");
+    var info = $("detail-info");
+    info.replaceChildren();
+    var name = document.createElement("b");
+    name.textContent = p.name;
+    info.append(name, document.createTextNode(" (SKU " + p.sku + ", id " + p.id + ")"));
+    ["Price: " + p.price.toFixed(2), "Stock: " + p.stockQuantity, p.description || ""].forEach(function (line) {
+      info.append(document.createElement("br"), document.createTextNode(line));
+    });
     $("order-result").textContent = "";
   });
 }
 
 function createOrder() {
   if (state.selectedId === null) return;
+  var revision = state.userRevision;
   var qty = parseInt($("qty-input").value, 10);
   var el = $("order-result");
   el.textContent = "";
@@ -81,6 +86,7 @@ function createOrder() {
     headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
     body: JSON.stringify({ items: [{ productId: state.selectedId, quantity: qty }] })
   }).then(function (res) {
+    if (state.userRevision !== revision) return;
     if (res.status === 201) {
       el.textContent = "Order #" + res.body.id + " created, total " + res.body.total.toFixed(2);
       loadProducts();
@@ -90,12 +96,14 @@ function createOrder() {
       el.textContent = "Error: " + msg + (res.body && res.body.details ? " " + JSON.stringify(res.body.details) : "");
     }
   }).catch(function (err) {
-    el.textContent = "Network error: " + err;
+    if (state.userRevision === revision) el.textContent = "Network error: " + err;
   });
 }
 
 function loadOrders() {
+  var revision = state.userRevision;
   fetchJson(ORDER_API + "/orders", { headers: authHeaders() }).then(function (res) {
+    if (state.userRevision !== revision) return;
     var box = $("orders-list");
     box.innerHTML = "";
     if (res.status === 401) { box.textContent = "Unauthorized (check selected user token)"; return; }
@@ -114,7 +122,9 @@ function loadOrders() {
 }
 
 function loadMe() {
+  var revision = state.userRevision;
   fetchJson(ORDER_API + "/me", { headers: authHeaders() }).then(function (res) {
+    if (state.userRevision !== revision) return;
     $("me-info").textContent = res.ok
       ? "authenticated as " + res.body.username + " (id " + res.body.userId + ")"
       : "not authenticated";
@@ -124,6 +134,10 @@ function loadMe() {
 document.addEventListener("DOMContentLoaded", function () {
   $("user-select").addEventListener("change", function (e) {
     state.user = e.target.value;
+    state.userRevision++;
+    $("orders-list").replaceChildren();
+    $("me-info").textContent = "";
+    $("order-result").textContent = "";
     loadMe();
     loadOrders();
   });

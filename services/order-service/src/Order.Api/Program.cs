@@ -18,9 +18,10 @@ builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(
 
 builder.Services.AddSingleton<OrderValidator>();
 builder.Services.AddSingleton<OrderRepository>();
+builder.Services.AddSingleton<IOrderPersistence>(sp => sp.GetRequiredService<OrderRepository>());
 builder.Services.AddSingleton<OrderService>();
 
-builder.Services.AddHttpClient<CatalogClient>((sp, http) =>
+builder.Services.AddHttpClient<ICatalogClient, CatalogClient>((sp, http) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
     var baseUrl = cfg["Catalog:BaseUrl"] ?? "http://catalog:8080";
@@ -96,7 +97,9 @@ api.MapPost("/orders", async (CreateOrderRequest? request, HttpContext http,
         CreateOrderOutcome.CatalogUnavailable => Results.Json(
             Error("catalog_unavailable", new { hint = "catalog service did not respond according to its contract" }), statusCode: 503),
         CreateOrderOutcome.PersistFailed => Results.Json(
-            Error("order_persist_failed", new { hint = "data was not modified; reserved stock was released" }), statusCode: 500),
+            Error("order_persist_failed", new { hint = "order transaction rolled back; reserved stock release confirmed" }), statusCode: 500),
+        CreateOrderOutcome.RecoveryRequired => Results.Json(
+            Error("recovery_required", new { hint = "state uncertain; stop the test and restore the isolated fixture before retrying" }), statusCode: 503),
         _ => Results.Json(Error("internal_error"), statusCode: 500)
     };
 });

@@ -18,7 +18,7 @@
 dotnet test Shop.sln -c Release
 ```
 
-Ожидание: **59 passed** (20 Catalog + 39 Order).
+Ожидание: **68 passed** (20 Catalog + 48 Order).
 
 ## 2. Независимый pytest-набор (black-box)
 
@@ -73,7 +73,7 @@ Runner — временный контейнер в закрытой сети; �
 | test_rule4_price_computed_server_side (клиентские поля цены игнорируются) | R4 |
 | test_rule5_malformed_request_does_not_damage_data | R5 |
 | test_rule7_contract_change_isolated_to_declared_endpoints (права order_svc на catalog пусты) | R7 |
-| test_rule6_catalog_unavailable_contract_is_declared | R6 (контракт; сценарий недоступности — unit-тестами CatalogClientMappingTests, поскольку runner в закрытой сети не может остановить сервис) |
+| scenarios/catalog_outage.py (запускается отдельно) | R6: реальная недоступность до резерва, HTTP 503, неизменность данных |
 | test_multi_item_partial_failure_keeps_consistency | R5 (компенсация резервов) |
 | test_seeded_users_exist | аутентификация |
 
@@ -94,8 +94,8 @@ Runner — временный контейнер в закрытой сети; �
 
 ## 3. Что тесты НЕ проверяют
 
-- Реальную недоступность Catalog Service из pytest (закрытая сеть; покрытие —
-  unit-тесты CatalogClientMappingTests + контракт 503).
+- Потерю ответа после commit в реальной распределённой среде; неопределённые результаты покрыты unit-тестами RecoveryTests.
+- Реальный Docker/Windows-прогон и совмещённые ресурсы ожидают приёмки.
 - Kubernetes/ClickHouse/MongoDB (вне этапа 2.1).
 - Нагрузочные характеристики.
 
@@ -103,3 +103,12 @@ Runner — временный контейнер в закрытой сети; �
 
 См. REPORT.txt (среда разработки) — числа там приведены как факт, а не как
 обещание для других машин. Артефакты: `artifacts/local_run/*.log`.
+
+## Сценарий недоступности и полная приёмка
+
+Обычный pytest-набор: 34 теста. Отдельный сценарий R6 (1 тест) запускается
+с Catalog, остановленным доверенным внешним скриптом, без доступа к Docker socket.
+После восстановления Catalog повторяется весь обычный набор.
+В `scripts/measure_resources.ps1` этот порядок автоматизирован.
+Новые unit-тесты: 2 варианта HTTP ответа release, 7 случаев RecoveryTests.
+Итог ожидается: 68 unit (20 Catalog + 48 Order).

@@ -30,7 +30,16 @@ public sealed record OrderLine(
 /// PostgreSQL data access for the orders schema.
 /// The order_svc role has SELECT/INSERT rights only (no UPDATE/DELETE in v1).
 /// </summary>
-public sealed class OrderRepository
+public interface IOrderPersistence
+{
+    Task<long> CreateOrderAsync(long userId, IReadOnlyList<OrderLine> lines, decimal total, CancellationToken ct);
+    Task<OrderDto?> GetOrderByIdAsync(long id, CancellationToken ct);
+}
+
+// A pre-commit failure for which the database transaction was explicitly rolled back.
+public sealed class OrderPersistenceRejectedException(Exception inner) : Exception("Order transaction rolled back", inner) { }
+
+public sealed class OrderRepository : IOrderPersistence
 {
     private readonly NpgsqlDataSource _dataSource;
 
@@ -61,36 +70,46 @@ public sealed class OrderRepository
         await using var tx = await conn.BeginTransactionAsync(ct);
 
         long orderId;
-        await using (var cmd = new NpgsqlCommand(
-            """
-            INSERT INTO orders.orders (user_id, status, total)
-            VALUES (@userId, 'created', @total)
-            RETURNING id
-            """, conn, tx))
+        try
         {
-            cmd.Parameters.AddWithValue("userId", userId);
-            cmd.Parameters.AddWithValue("total", total);
-            orderId = (long)(await cmd.ExecuteScalarAsync(ct))!;
-        }
-
-        foreach (var line in lines)
-        {
-            await using var cmd = new NpgsqlCommand(
+            await using (var cmd = new NpgsqlCommand(
                 """
-                INSERT INTO orders.order_items
-                    (order_id, product_id, product_sku, product_name, unit_price, quantity, line_total)
-                VALUES (@orderId, @productId, @sku, @name, @unitPrice, @qty, @lineTotal)
-                """, conn, tx);
-            cmd.Parameters.AddWithValue("orderId", orderId);
-            cmd.Parameters.AddWithValue("productId", line.ProductId);
-            cmd.Parameters.AddWithValue("sku", line.Sku);
-            cmd.Parameters.AddWithValue("name", line.Name);
-            cmd.Parameters.AddWithValue("unitPrice", line.UnitPrice);
-            cmd.Parameters.AddWithValue("qty", line.Quantity);
-            cmd.Parameters.AddWithValue("lineTotal", OrderCalculator.LineTotal(line.UnitPrice, line.Quantity));
-            await cmd.ExecuteNonQueryAsync(ct);
-        }
+                INSERT INTO orders.orders (user_id, status, total)
+                VALUES (@userId, 'created', @total)
+                RETURNING id
+                """, conn, tx))
+            {
+                cmd.Parameters.AddWithValue("userId", userId);
+                cmd.Parameters.AddWithValue("total", total);
+                orderId = (long)(await cmd.ExecuteScalarAsync(ct))!;
+            }
 
+            foreach (var line in lines)
+            {
+                await using var cmd = new NpgsqlCommand(
+                    """
+                    INSERT INTO orders.order_items
+                        (order_id, product_id, product_sku, product_name, unit_price, quantity, line_total)
+                    VALUES (@orderId, @productId, @sku, @name, @unitPrice, @qty, @lineTotal)
+                    """, conn, tx);
+                cmd.Parameters.AddWithValue("orderId", orderId);
+                cmd.Parameters.AddWithValue("productId", line.ProductId);
+                cmd.Parameters.AddWithValue("sku", line.Sku);
+                cmd.Parameters.AddWithValue("name", line.Name);
+                cmd.Parameters.AddWithValue("unitPrice", line.UnitPrice);
+                cmd.Parameters.AddWithValue("qty", line.Quantity);
+                cmd.Parameters.AddWithValue("lineTotal", OrderCalculator.LineTotal(line.UnitPrice, line.Quantity));
+                await cmd.ExecuteNonQueryAsync(ct);
+            }
+
+        }
+        catch (Exception ex)
+        {
+            // Only a successful explicit rollback permits compensation.
+            await tx.RollbackAsync(CancellationToken.None);
+            throw new OrderPersistenceRejectedException(ex);
+        }
+        // If commit itself fails, its outcome is unknown. Do not release stock blindly.
         await tx.CommitAsync(ct);
         return orderId;
     }

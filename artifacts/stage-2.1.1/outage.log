@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /tmp/shop50-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7244b5b93ea3/fixture-review/tests/integration
+configfile: pytest.ini
+plugins: platformdirs-4.14.9
+collecting ... collected 1 item
+
+scenarios/catalog_outage.py::test_real_catalog_outage PASSED             [100%]
+
+============================== 1 passed in 0.05s ===============================

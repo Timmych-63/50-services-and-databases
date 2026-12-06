@@ -13,7 +13,7 @@ $ErrorActionPreference = "Stop"
 
 Write-Host "Restoring test data (docker compose exec postgres psql -f 03_seed.sql)..."
 Get-Content -Raw "$PSScriptRoot\..\db\init\03_seed.sql" |
-    docker compose -f $ComposeFile exec -T postgres psql -v ON_ERROR_STOP=1 -U shop_admin -d shopdb
+    docker compose -f $ComposeFile exec -T postgres psql --single-transaction -v ON_ERROR_STOP=1 -U shop_admin -d shopdb -f -
 
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Reset failed (exit code $LASTEXITCODE)."

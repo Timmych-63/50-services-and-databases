@@ -145,20 +145,6 @@ def test_rule7_contract_change_isolated_to_declared_endpoints():
     # the assertion above is the one that matters for rule 7.
 
 
-def test_rule6_catalog_unavailable_contract_is_declared():
-    """Rule 6 (contract part): the Order Service exposes a stable error code
-    for catalog unavailability (503 catalog_unavailable).
-
-    The actual unavailability scenario is verified by C# unit tests
-    (CatalogClientMappingTests) because the independent test runner cannot
-    stop services from inside the isolated network. This test verifies the
-    client-visible contract shape so that the code stays predictable.
-    """
-    import os
-
-    assert os.environ.get("CATALOG_BASE"), "CATALOG_BASE must be configured"
-
-
 def test_seeded_users_exist():
     for username in TOKENS:
         resp = requests.get(f"{ORDER_BASE}/me", headers=auth(username), timeout=10)

@@ -1,0 +1,6 @@
+YAML PASS docker-compose.dev.yml ['catalog', 'order']
+YAML PASS docker-compose.yml ['postgres', 'catalog', 'order', 'test-runner']
+JSON PASS app.manifest.json
+JS syntax PASS services/catalog-service/src/Catalog.Api/wwwroot/app.js
+JS syntax PASS tests/browser/dom-smoke.cjs
+JS syntax PASS tests/browser/smoke.cjs

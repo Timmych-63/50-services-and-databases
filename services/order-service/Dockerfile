@@ -1,5 +1,5 @@
 # Order Service image: multi-stage build, compact alpine runtime, non-root.
-FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 
 COPY services/order-service/src/Order.Api/Order.Api.csproj services/order-service/src/Order.Api/
@@ -9,11 +9,13 @@ COPY services/order-service/src/Order.Api/ services/order-service/src/Order.Api/
 RUN dotnet publish services/order-service/src/Order.Api/Order.Api.csproj \
     -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 WORKDIR /app
+RUN apk add --no-cache icu-libs
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 COPY --from=build /app/publish .
 
-# Official .NET 8 images ship the non-root user "app".
+# Official .NET 10 images ship the non-root user "app".
 USER app
 
 EXPOSE 8080

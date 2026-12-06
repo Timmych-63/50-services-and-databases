@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Order.Api -> /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/src/Order.Api/bin/Release/net10.0/Order.Api.dll
+  Order.UnitTests -> /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/tests/Order.UnitTests/bin/Release/net10.0/Order.UnitTests.dll
+Test run for /workspace/scratch/7244b5b93ea3/fixture-review/services/order-service/tests/Order.UnitTests/bin/Release/net10.0/Order.UnitTests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    48, Skipped:     0, Total:    48, Duration: 60 ms - Order.UnitTests.dll (net10.0)
