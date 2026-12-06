@@ -1,0 +1,182 @@
+{
+  "manifestVersion": "1.0",
+  "application": {
+    "id": "shop50",
+    "name": "shop50 — Test Shop Microservices",
+    "description": "Compact distributed test application for RedBlue Lab stage 2.1: two C# services, vanilla JS frontend, PostgreSQL. All data synthetic.",
+    "repository": "https://github.com/Timmych-63/50-services-and-databases",
+    "defaultBranch": "main",
+    "businessRules": "BASE_LOGIC.md",
+    "composeFiles": [
+      "docker-compose.yml",
+      "docker-compose.dev.yml"
+    ],
+    "dotnetSdk": "8.0",
+    "documentation": [
+      "README.md",
+      "ARCHITECTURE.md",
+      "BASE_LOGIC.md",
+      "DATABASE_SCHEMA.md",
+      "TESTING.md",
+      "ROADMAP.md"
+    ]
+  },
+  "databases": [
+    {
+      "id": "shopdb",
+      "type": "postgresql",
+      "majorVersion": 16,
+      "databaseName": "shopdb",
+      "dockerImage": "postgres:16-alpine",
+      "schemas": [
+        {
+          "name": "catalog",
+          "owner": "shop_admin",
+          "serviceRole": "catalog_svc",
+          "serviceRoleRights": "SELECT, UPDATE on catalog tables; USAGE on sequences",
+          "tables": ["catalog.products"]
+        },
+        {
+          "name": "orders",
+          "owner": "shop_admin",
+          "serviceRole": "order_svc",
+          "serviceRoleRights": "SELECT, INSERT on orders tables; USAGE on sequences; NO rights on catalog schema (REVOKE)",
+          "tables": ["orders.users", "orders.orders", "orders.order_items"]
+        },
+        {
+          "name": "(cross)",
+          "owner": "shop_admin",
+          "serviceRole": "tests_ro",
+          "serviceRoleRights": "SELECT on both schemas; used by independent tests only",
+          "tables": []
+        }
+      ],
+      "initScripts": [
+        "db/init/01_roles_schemas.sql",
+        "db/init/02_tables.sql",
+        "db/init/03_seed.sql"
+      ],
+      "restoreScript": "db/init/03_seed.sql",
+      "restoreNote": "03_seed.sql is idempotent: starts with TRUNCATE ... RESTART IDENTITY, re-runnable at any time to restore the deterministic seed state.",
+      "resetCommands": {
+        "docker": "docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U shop_admin -d shopdb < db/init/03_seed.sql",
+        "windows": "powershell -ExecutionPolicy Bypass -File scripts\\reset_testdata.ps1"
+      },
+      "credentialsNote": "All passwords are synthetic dev values documented in BASE_LOGIC.md section 3; they are not secrets."
+    }
+  ],
+  "services": [
+    {
+      "id": "catalog",
+      "name": "Catalog Service",
+      "sourcePath": "services/catalog-service/src/Catalog.Api",
+      "project": "services/catalog-service/src/Catalog.Api/Catalog.Api.csproj",
+      "dockerfile": "services/catalog-service/Dockerfile",
+      "language": "csharp",
+      "framework": "aspnetcore/8.0 (minimal APIs)",
+      "runtimeImage": "shop50/catalog:latest (built from mcr.microsoft.com/dotnet/aspnet:8.0-alpine, non-root)",
+      "dependsOn": [],
+      "database": {
+        "databaseId": "shopdb",
+        "schema": "catalog",
+        "role": "catalog_svc"
+      },
+      "internalPort": 8080,
+      "devPublish": "127.0.0.1:8081",
+      "healthEndpoint": "/health",
+      "healthChecks": ["PostgreSQL SELECT 1 via ProductRepository.PingAsync"],
+      "endpoints": [
+        { "method": "GET", "path": "/health", "auth": "none" },
+        { "method": "GET", "path": "/", "auth": "none", "note": "static frontend (wwwroot)" },
+        { "method": "GET", "path": "/api/products", "auth": "none" },
+        { "method": "GET", "path": "/api/products/{id}", "auth": "none" },
+        { "method": "POST", "path": "/api/products/{id}/reserve", "auth": "X-Service-Key header (service-to-service)" },
+        { "method": "POST", "path": "/api/products/{id}/release", "auth": "X-Service-Key header (service-to-service)" }
+      ],
+      "buildCommands": [
+        "dotnet build services/catalog-service/src/Catalog.Api/Catalog.Api.csproj -c Release"
+      ],
+      "unitTestCommand": "dotnet test services/catalog-service/tests/Catalog.UnitTests/Catalog.UnitTests.csproj -c Release",
+      "unitTestsPath": "services/catalog-service/tests/Catalog.UnitTests",
+      "businessRulesLocation": "BASE_LOGIC.md (rules R2, R3-part, R7-part); code: src/Catalog.Api/Logic/CatalogLogic.cs, src/Catalog.Api/Program.cs",
+      "errorContract": "200 ok; 401 unauthorized (bad/missing service key); 404 product_not_found (missing or inactive); 409 insufficient_stock + details.available; 422 validation_error + details.reasons; 500 reserve_failed/release_failed; 503 database_unhealthy/storage_unavailable"
+    },
+    {
+      "id": "order",
+      "name": "Order Service",
+      "sourcePath": "services/order-service/src/Order.Api",
+      "project": "services/order-service/src/Order.Api/Order.Api.csproj",
+      "dockerfile": "services/order-service/Dockerfile",
+      "language": "csharp",
+      "framework": "aspnetcore/8.0 (minimal APIs)",
+      "runtimeImage": "shop50/order:latest (built from mcr.microsoft.com/dotnet/aspnet:8.0-alpine, non-root)",
+      "dependsOn": ["catalog"],
+      "database": {
+        "databaseId": "shopdb",
+        "schema": "orders",
+        "role": "order_svc"
+      },
+      "internalPort": 8080,
+      "devPublish": "127.0.0.1:8082",
+      "healthEndpoint": "/health",
+      "healthChecks": [
+        "PostgreSQL SELECT 1 via OrderRepository.PingAsync",
+        "Catalog:BaseUrl configured"
+      ],
+      "endpoints": [
+        { "method": "GET", "path": "/health", "auth": "none" },
+        { "method": "GET", "path": "/api/me", "auth": "Bearer token (synthetic test users)" },
+        { "method": "POST", "path": "/api/orders", "auth": "Bearer token; body {items:[{productId, quantity}]}; client price fields ignored" },
+        { "method": "GET", "path": "/api/orders", "auth": "Bearer token; returns only own orders" },
+        { "method": "GET", "path": "/api/orders/{id}", "auth": "Bearer token; foreign orders indistinguishable from missing (404)" }
+      ],
+      "buildCommands": [
+        "dotnet build services/order-service/src/Order.Api/Order.Api.csproj -c Release"
+      ],
+      "unitTestCommand": "dotnet test services/order-service/tests/Order.UnitTests/Order.UnitTests.csproj -c Release",
+      "unitTestsPath": "services/order-service/tests/Order.UnitTests",
+      "businessRulesLocation": "BASE_LOGIC.md (rules R1-R8); code: src/Order.Api/Logic/OrderLogic.cs, src/Order.Api/Services/OrderService.cs",
+      "errorContract": "200/201 ok; 400 malformed JSON (valid token); 401 unauthorized; 404 product_not_found / order_not_found; 409 insufficient_stock + details.available; 422 validation_error + details.reasons; 500 order_persist_failed (data not modified, stock released); 503 catalog_unavailable"
+    }
+  ],
+  "frontend": {
+    "sourcePath": "services/catalog-service/src/Catalog.Api/wwwroot",
+    "language": "javascript (vanilla, no frameworks)",
+    "hostingServiceId": "catalog",
+    "entry": "index.html",
+    "notes": "Catalog API is same-origin; Order API is called cross-origin from the dev-published port, CORS on the Order Service is restricted to Catalog Service origins."
+  },
+  "independentTests": {
+    "framework": "pytest (python 3.12, requests, psycopg2-binary)",
+    "sourcePath": "tests/integration",
+    "runnerImage": "shop50/test-runner:latest (built from tests/integration/Dockerfile, python:3.12-slim)",
+    "runnerProfile": "test",
+    "runCommands": {
+      "docker": [
+        "powershell -ExecutionPolicy Bypass -File scripts\\reset_testdata.ps1",
+        "docker compose --profile test run --rm test-runner"
+      ],
+      "withoutDocker": "pass CATALOG_BASE, ORDER_BASE, TEST_DB_DSN, TEST_DB_ADMIN_DSN, RESET_SQL_PATH, TEST_CATALOG_SERVICE_KEY to pytest; services and PostgreSQL must be running"
+    },
+    "requiredServices": ["catalog", "order", "shopdb"],
+    "assertionPolicy": "black-box: HTTP only + read-only PostgreSQL observation via tests_ro; never imports application code; suite resets to seed state before run; criteria are not adjusted to results",
+    "expectedResults": { "unit": "59 passed (20 Catalog + 39 Order)", "pytest": "35 passed" }
+  },
+  "resourceBudget": {
+    "containerLimits": {
+      "postgres": { "memory": "256M", "cpus": "0.50" },
+      "catalog": { "memory": "192M", "cpus": "0.50" },
+      "order": { "memory": "224M", "cpus": "0.50" },
+      "test-runner": { "memory": "256M", "cpus": "0.50" }
+    },
+    "totalApplicationBudget": "500-1000 MB RAM in normal operation, up to 1.5 GB allowed during initial bring-up",
+    "gpu": "not used by the application",
+    "measurement": "scripts/measure_resources.ps1 (5 phases: baseline / idle / functional / combined-with-RedBlue-Ollama / after-stop), PowerShell 5.1"
+  },
+  "futureExtensionsPlanned": [
+    "Phase A (3-10 services): payments, shipping, notifications, reviews, admin/stats, user-profiles; shared C# library at services/shared/ from the third service",
+    "Phase B (10-25 services): ClickHouse for order analytics, MongoDB for documents; schema/role isolation rules unchanged; app.manifest databases[] gains type entries",
+    "Phase C (25-50 services): compose templating + generated manifest entries; Kubernetes manifests generated from app.manifest.json; saga/outbox for reserve->persist->release chains",
+    "RedBlue Lab integration: git importer reads this manifest; tests/integration is the immutable Verifier criterion; Architect checks changes against BASE_LOGIC.md R1-R8"
+  ]
+}
